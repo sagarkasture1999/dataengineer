@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataEngineer.dev — Learn Data Engineering End to End</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ─────────────────────────────────────────── */
+:root {
+  --bg:        #080e1f;
+  --bg2:       #0d1630;
+  --surface:   #111827;
+  --surface2:  #1a2236;
+  --surface3:  #222d42;
+  --border:    #1e2d4a;
+  --border2:   #2a3f60;
+  --cyan:      #00d4ff;
+  --cyan-dim:  rgba(0,212,255,.12);
+  --cyan-glow: rgba(0,212,255,.25);
+  --amber:     #f59e0b;
+  --amber-dim: rgba(245,158,11,.12);
+  --green:     #10b981;
+  --green-dim: rgba(16,185,129,.12);
+  --red:       #f43f5e;
+  --red-dim:   rgba(244,63,94,.12);
+  --purple:    #8b5cf6;
+  --purple-dim:rgba(139,92,246,.12);
+  --text:      #e2e8f4;
+  --text2:     #8899bb;
+  --text3:     #445577;
+  --mono:      'JetBrains Mono', monospace;
+  --display:   'Space Grotesk', system-ui, sans-serif;
+  --r:         10px;
+  --r-lg:      16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--display);background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+/* ── LAYOUT ─────────────────────────────────────────── */
+#shell{display:flex;min-height:100vh}
+#sidebar{
+  width:268px;flex-shrink:0;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;height:100vh;overflow-y:auto;
+  z-index:100;transition:transform .25s
+}
+#main{margin-left:268px;flex:1;min-width:0;display:flex;flex-direction:column}
+
+/* ── SIDEBAR ─────────────────────────────────────────── */
+.sb-top{
+  padding:18px 16px 14px;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:var(--bg2);z-index:2
+}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo-mark{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,var(--cyan),#0066ff);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0
+}
+.logo-mark svg{width:18px;height:18px}
+.logo-name{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.2px}
+.logo-tld{color:var(--cyan)}
+.logo-tag{font-size:10px;color:var(--text3);margin-top:1px;font-family:var(--mono)}
+
+.prog-wrap{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.prog-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.prog-label{font-size:11px;color:var(--text2);font-weight:500}
+.prog-pct{font-size:11px;color:var(--cyan);font-family:var(--mono);font-weight:500}
+.prog-track{height:3px;background:var(--border2);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--cyan),#0066ff);border-radius:2px;transition:width .5s}
+
+.sb-section{padding:10px 8px 0}
+.sb-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;padding:0 8px 6px}
+.sb-item{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 10px;border-radius:var(--r);
+  cursor:pointer;font-size:13px;color:var(--text2);
+  transition:all .15s;user-select:none;position:relative
+}
+.sb-item:hover{background:var(--surface2);color:var(--text)}
+.sb-item.active{background:var(--cyan-dim);color:var(--cyan)}
+.sb-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:2px;background:var(--cyan);border-radius:1px}
+.sb-item.locked{opacity:.5;cursor:not-allowed}
+.sb-item.locked:hover{background:none;color:var(--text2)}
+.sb-dot{width:7px;height:7px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:background .2s}
+.sb-item.done .sb-dot{background:var(--green)}
+.sb-item.active .sb-dot{background:var(--cyan)}
+.sb-pill{
+  margin-left:auto;font-size:10px;padding:2px 7px;
+  border-radius:20px;font-weight:600;white-space:nowrap
+}
+.pill-free{background:var(--green-dim);color:var(--green)}
+.pill-pro{background:var(--amber-dim);color:var(--amber)}
+.pill-soon{background:var(--surface3);color:var(--text3)}
+.pill-new{background:var(--cyan-dim);color:var(--cyan)}
+
+.sb-module{
+  margin:6px 8px 0;
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  overflow:hidden
+}
+.sb-module-header{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 10px;cursor:pointer;
+  background:var(--surface);
+  font-size:12px;font-weight:600;color:var(--text2);
+  transition:background .15s
+}
+.sb-module-header:hover{background:var(--surface2)}
+.sb-module-header.open{color:var(--text)}
+.sb-module-icon{font-size:14px;flex-shrink:0}
+.sb-module-name{flex:1}
+.sb-module-chev{font-size:10px;transition:transform .2s;color:var(--text3)}
+.sb-module-chev.open{transform:rotate(90deg)}
+.sb-module-items{display:none}
+.sb-module-items.open{display:block}
+.sb-sub{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 10px 7px 28px;
+  cursor:pointer;font-size:12px;color:var(--text3);
+  transition:all .15s;
+}
+.sb-sub:hover{background:var(--surface2);color:var(--text2)}
+.sb-sub.active{color:var(--cyan);background:var(--cyan-dim)}
+.sb-sub.done{color:var(--green)}
+.sb-sub-check{flex-shrink:0;width:14px;text-align:center}
+
+/* ── HAMBURGER ───────────────────────────────────────── */
+#burger{
+  display:none;position:fixed;top:12px;left:12px;z-index:200;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:8px;width:38px;height:38px;
+  align-items:center;justify-content:center;
+  cursor:pointer;flex-direction:column;gap:4px
+}
+#burger span{display:block;width:16px;height:1.5px;background:var(--text2);border-radius:1px}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99}
+
+/* ── TOPBAR ──────────────────────────────────────────── */
+#topbar{
+  padding:16px 28px;
+  border-bottom:1px solid var(--border);
+  background:var(--bg2);
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:50
+}
+.tb-info{flex:1;min-width:0}
+.tb-eye{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;font-family:var(--mono);margin-bottom:2px}
+.tb-title{font-size:18px;font-weight:700;color:var(--text);letter-spacing:-.3px}
+.tb-desc{font-size:12px;color:var(--text2);margin-top:2px}
+.tb-actions{display:flex;gap:8px;align-items:center}
+
+/* ── TAB BAR ─────────────────────────────────────────── */
+#tabbar{
+  display:flex;gap:0;
+  padding:0 28px;
+  border-bottom:1px solid var(--border);
+  background:var(--bg2);
+  overflow-x:auto
+}
+.tab{
+  padding:11px 16px;font-size:12px;font-weight:500;
+  color:var(--text3);background:none;border:none;
+  border-bottom:2px solid transparent;
+  cursor:pointer;font-family:var(--display);
+  white-space:nowrap;transition:all .15s
+}
+.tab:hover{color:var(--text2)}
+.tab.on{color:var(--cyan);border-bottom-color:var(--cyan)}
+
+/* ── MAIN CONTENT ────────────────────────────────────── */
+#content{flex:1;overflow-y:auto}
+
+/* ── LANDING ─────────────────────────────────────────── */
+.land{padding:0}
+.pipeline-hero{
+  padding:40px 36px 32px;
+  border-bottom:1px solid var(--border);
+  background:radial-gradient(ellipse 60% 50% at 70% 50%, rgba(0,212,255,.06) 0%, transparent 70%);
+  display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center
+}
+@media(max-width:700px){.pipeline-hero{grid-template-columns:1fr;padding:24px 16px}}
+.hero-text h1{
+  font-size:32px;font-weight:700;line-height:1.2;
+  letter-spacing:-.5px;margin-bottom:12px
+}
+.hero-text h1 em{font-style:normal;color:var(--cyan)}
+.hero-text p{font-size:14px;color:var(--text2);max-width:440px;line-height:1.7}
+.hero-btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+
+/* Pipeline SVG animation */
+.pipeline-vis{position:relative;height:140px;overflow:hidden}
+.pipeline-vis svg{width:100%;height:100%}
+
+/* Modules grid */
+.modules-section{padding:28px 36px}
+@media(max-width:700px){.modules-section{padding:20px 16px}}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.section-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em}
+.modules-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.mod-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:18px;cursor:pointer;
+  transition:all .2s;position:relative;overflow:hidden
+}
+.mod-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.mod-card.active-mod{border-color:rgba(0,212,255,.4);background:var(--cyan-dim)}
+.mod-card.locked-mod{opacity:.65;cursor:not-allowed}
+.mod-card.locked-mod:hover{transform:none;border-color:var(--border)}
+.mod-icon{font-size:24px;margin-bottom:10px}
+.mod-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.mod-sub{font-size:11px;color:var(--text3);line-height:1.5;margin-bottom:10px}
+.mod-footer{display:flex;justify-content:space-between;align-items:center}
+.mod-count{font-size:10px;color:var(--text3);font-family:var(--mono)}
+.mod-lock{
+  position:absolute;top:12px;right:12px;
+  font-size:11px;padding:3px 8px;
+  border-radius:20px;font-weight:600
+}
+
+/* Stats bar */
+.stats-bar{
+  display:flex;gap:0;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border)
+}
+.stat{
+  flex:1;padding:16px 24px;
+  border-right:1px solid var(--border);
+  text-align:center
+}
+.stat:last-child{border-right:none}
+.stat-n{font-size:22px;font-weight:700;color:var(--text);font-family:var(--mono)}
+.stat-l{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── LESSON VIEW ─────────────────────────────────────── */
+.lesson-wrap{padding:24px 36px;max-width:860px}
+@media(max-width:700px){.lesson-wrap{padding:16px}}
+.subcard{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);margin-bottom:10px;overflow:hidden
+}
+.subcard-head{
+  display:flex;align-items:center;gap:10px;
+  padding:13px 16px;cursor:pointer;transition:background .15s
+}
+.subcard-head:hover{background:var(--surface2)}
+.subcard-head.open{background:var(--surface2)}
+.sub-icon{font-size:15px;flex-shrink:0}
+.sub-title{font-size:14px;font-weight:500;flex:1}
+.sub-done{
+  font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;flex-shrink:0
+}
+.done-yes{background:var(--green-dim);color:var(--green)}
+.done-no{background:var(--surface3);color:var(--text3)}
+.sub-chev{color:var(--text3);font-size:11px;transition:transform .2s;flex-shrink:0}
+.sub-chev.open{transform:rotate(90deg)}
+.subcard-body{display:none;border-top:1px solid var(--border)}
+.subcard-body.open{display:block}
+.sub-explain{padding:14px 16px;font-size:13px;color:var(--text2);line-height:1.75}
+.sub-explain strong{color:var(--text);font-weight:600}
+.sub-explain code{
+  font-family:var(--mono);font-size:12px;
+  background:var(--surface3);color:var(--cyan);
+  padding:1px 6px;border-radius:4px
+}
+.sub-explain pre{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;padding:14px;margin:10px 0;
+  overflow-x:auto;font-family:var(--mono);font-size:12px;
+  color:#93c5fd;line-height:1.8
+}
+.try-it{
+  margin:0 16px 14px;
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 14px;
+  background:var(--cyan-dim);color:var(--cyan);
+  border:1px solid rgba(0,212,255,.3);
+  border-radius:8px;font-size:12px;font-weight:600;
+  cursor:pointer;transition:all .15s;
+  font-family:var(--display)
+}
+.try-it:hover{background:rgba(0,212,255,.2)}
+
+/* ── PLAYGROUND ─────────────────────────────────────── */
+.pg-wrap{padding:16px 28px}
+@media(max-width:700px){.pg-wrap{padding:10px}}
+.pg-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:14px;height:calc(100vh - 190px);min-height:480px
+}
+@media(max-width:800px){.pg-grid{grid-template-columns:1fr;height:auto}}
+.pane{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);display:flex;flex-direction:column;overflow:hidden
+}
+.pane-head{
+  padding:9px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap
+}
+.pane-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;flex:1}
+.pane-acts{display:flex;gap:6px;align-items:center}
+
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:6px 12px;border-radius:8px;font-size:12px;
+  font-weight:600;cursor:pointer;border:none;
+  font-family:var(--display);transition:all .15s;white-space:nowrap
+}
+.btn-run{background:var(--cyan);color:#000}
+.btn-run:hover{background:#33ddff}
+.btn-ghost{background:var(--surface3);color:var(--text2)}
+.btn-ghost:hover{background:var(--border2);color:var(--text)}
+.btn-green{background:var(--green-dim);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+.btn-green:hover{background:rgba(16,185,129,.25)}
+.btn-red{background:var(--red-dim);color:var(--red)}
+.btn-red:hover{background:rgba(244,63,94,.25)}
+.btn-cta{
+  background:linear-gradient(135deg,var(--cyan),#0066ff);
+  color:#fff;padding:9px 20px;font-size:13px;
+  border-radius:var(--r);
+}
+.btn-cta:hover{opacity:.9}
+.btn-outline{
+  background:transparent;color:var(--text2);
+  border:1px solid var(--border2);padding:9px 20px;font-size:13px;
+  border-radius:var(--r)
+}
+.btn-outline:hover{border-color:var(--text2);color:var(--text)}
+
+#sql-ed{
+  flex:1;width:100%;background:var(--bg);
+  color:#93c5fd;font-family:var(--mono);
+  font-size:13px;line-height:1.8;
+  padding:14px;border:none;resize:none;outline:none;
+  tab-size:2
+}
+#pg-result{flex:1;overflow-y:auto}
+
+.res-table{width:100%;border-collapse:collapse;font-size:12px}
+.res-table th{
+  position:sticky;top:0;background:var(--surface2);
+  padding:8px 12px;text-align:left;font-weight:600;
+  color:var(--text3);font-size:10px;text-transform:uppercase;
+  letter-spacing:.06em;border-bottom:1px solid var(--border)
+}
+.res-table td{
+  padding:7px 12px;border-bottom:1px solid var(--border);
+  color:var(--text);font-family:var(--mono);font-size:12px;
+  max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.res-table tr:hover td{background:var(--surface2)}
+.res-msg{
+  padding:14px 16px;font-size:13px;
+  display:flex;align-items:flex-start;gap:8px;line-height:1.6
+}
+.msg-ok{color:var(--green)}
+.msg-err{color:var(--red);font-family:var(--mono);font-size:12px}
+.msg-info{color:var(--text3)}
+.res-footer{
+  padding:5px 14px;font-size:10px;color:var(--text3);
+  border-top:1px solid var(--border);font-family:var(--mono)
+}
+
+/* Schema panel */
+.schema-list{padding:8px;overflow-y:auto;flex:1}
+.schema-tbl{margin-bottom:8px}
+.schema-tname{
+  font-size:11px;font-weight:600;color:var(--cyan);
+  font-family:var(--mono);padding:4px 6px;
+  display:flex;align-items:center;gap:5px
+}
+.schema-col{
+  font-size:11px;color:var(--text3);
+  padding:2px 6px 2px 18px;font-family:var(--mono)
+}
+.schema-col .ct{color:var(--amber);margin-left:5px}
+.schema-empty{font-size:12px;color:var(--text3);padding:12px;text-align:center}
+
+/* Snippets */
+.snip-list{padding:8px;overflow-y:auto;flex:1}
+.snip{
+  background:var(--surface2);border-radius:7px;
+  padding:8px 10px;margin-bottom:5px;cursor:pointer;
+  transition:background .15s;border:1px solid transparent
+}
+.snip:hover{background:var(--surface3);border-color:var(--border2)}
+.snip-title{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:3px}
+.snip-code{font-family:var(--mono);font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Challenge bar */
+.chal-bar{
+  background:rgba(245,158,11,.07);
+  border:1px solid rgba(245,158,11,.2);
+  border-radius:var(--r);padding:10px 14px;
+  margin-bottom:12px;font-size:13px;color:var(--text2);
+  display:flex;align-items:flex-start;gap:8px
+}
+.chal-icon{color:var(--amber);flex-shrink:0;margin-top:1px}
+
+/* ── PRICING BANNER ──────────────────────────────────── */
+.pricing-strip{
+  margin:24px 36px;
+  border:1px solid rgba(245,158,11,.3);
+  border-radius:var(--r-lg);
+  background:linear-gradient(135deg,rgba(245,158,11,.06),rgba(139,92,246,.06));
+  padding:20px 24px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap
+}
+@media(max-width:700px){.pricing-strip{margin:16px;padding:16px}}
+.ps-text{flex:1;min-width:180px}
+.ps-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px}
+.ps-sub{font-size:12px;color:var(--text2)}
+.ps-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ps-price{font-size:13px;font-weight:700;color:var(--amber);font-family:var(--mono)}
+
+/* ── LOCKED MODULE ───────────────────────────────────── */
+.locked-screen{
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:60px 36px;text-align:center;min-height:400px
+}
+.lock-icon{font-size:48px;margin-bottom:16px;opacity:.5}
+.lock-title{font-size:20px;font-weight:700;color:var(--text);margin-bottom:8px}
+.lock-sub{font-size:14px;color:var(--text2);max-width:360px;margin-bottom:24px;line-height:1.7}
+
+/* ── RESPONSIVE ──────────────────────────────────────── */
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  #overlay.open{display:block}
+  #main{margin-left:0}
+  #burger{display:flex}
+  #topbar{padding:13px 16px 13px 56px}
+  #tabbar{padding:0 4px}
+  .modules-grid{grid-template-columns:1fr 1fr}
+  .stats-bar{flex-wrap:wrap}
+  .stat{min-width:50%;border-right:none;border-bottom:1px solid var(--border)}
+}
+@media(max-width:400px){.modules-grid{grid-template-columns:1fr}}
+
+/* ── SCROLLBAR ───────────────────────────────────────── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── MISC ────────────────────────────────────────────── */
+.esc{color:var(--text);background:inherit}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;margin-right:4px}
+.tag-easy{background:var(--green-dim);color:var(--green)}
+.tag-med{background:var(--amber-dim);color:var(--amber)}
+.tag-hard{background:var(--red-dim);color:var(--red)}
+</style>
+</head>
+<body>
+
+<div id="overlay" onclick="closeSidebar()"></div>
+<button id="burger" onclick="toggleSidebar()" aria-label="Menu">
+  <span></span><span></span><span></span>
+</button>
+
+<div id="shell">
+
+<!-- ── SIDEBAR ─────────────────────────────────────── -->
+<nav id="sidebar">
+  <div class="sb-top">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 18 18" fill="none">
+          <path d="M2 5h14M2 9h14M2 13h8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="15" cy="13" r="2.5" fill="#00d4ff"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-name">DataEngineer<span class="logo-tld">.dev</span></div>
+        <div class="logo-tag">learn · build · ship</div>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-row">
+        <span class="prog-label">Your progress</span>
+        <span class="prog-pct" id="pct-label">0%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="pct-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-label">Navigate</div>
+    <div class="sb-item active" id="nav-home" onclick="goHome()">
+      <div class="sb-dot"></div>
+      <span>Home</span>
+      <span class="sb-pill pill-new">Start here</span>
+    </div>
+    <div class="sb-item" id="nav-pg" onclick="goPlayground()">
+      <div class="sb-dot"></div>
+      <span>Free Playground</span>
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-label">Modules</div>
+    <div id="module-nav"></div>
+  </div>
+
+  <div style="margin:auto 0 0;padding:14px 10px;border-top:1px solid var(--border)">
+    <div style="background:var(--amber-dim);border:1px solid rgba(245,158,11,.25);border-radius:var(--r);padding:12px;text-align:center">
+      <div style="font-size:11px;font-weight:700;color:var(--amber);margin-bottom:4px">🚀 Pro Access</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:8px">PySpark, Airflow, dbt, Kafka + more</div>
+      <button class="btn btn-cta" style="width:100%;justify-content:center;font-size:12px;padding:7px" onclick="showPricing()">Unlock All Modules</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── MAIN ─────────────────────────────────────────── -->
+<div id="main">
+  <div id="topbar">
+    <div class="tb-info">
+      <div class="tb-eye" id="tb-eye">Platform</div>
+      <div class="tb-title" id="tb-title">DataEngineer.dev</div>
+      <div class="tb-desc" id="tb-desc">Master data engineering from SQL to production pipelines.</div>
+    </div>
+    <div class="tb-actions" id="tb-acts"></div>
+  </div>
+
+  <div id="tabbar" style="display:none">
+    <button class="tab on" onclick="switchTab('theory')" id="tab-theory">📖 Concepts</button>
+    <button class="tab" onclick="switchTab('practice')" id="tab-practice">⌨ Practice</button>
+    <button class="tab" onclick="switchTab('challenges')" id="tab-challenges">🎯 Challenges</button>
+  </div>
+
+  <div id="content"></div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════
+   DATA — CURRICULUM
+═══════════════════════════════════════════════════════ */
+const MODULES = [
+  {
+    id:'sql', title:'SQL Fundamentals', icon:'🗄️', free:true,
+    desc:'Master the universal language of data — from basics to window functions.',
+    topics: [
+      {
+        id:'intro', title:'Introduction to SQL', level:'easy', icon:'💡',
+        desc:'What databases are, why SQL matters, first queries.',
+        subs:[
+          { id:'what-db', title:'What is a database?', icon:'🗄️',
+            explain:`A <strong>database</strong> is an organised collection of structured data. A <strong>RDBMS</strong> stores data in tables — rows and columns — where tables can relate to each other via keys.\n\nPopular systems: PostgreSQL, MySQL, SQLite, SQL Server, BigQuery, Redshift, Snowflake.\n\nAs a data engineer you'll interact with all of these — SQL is the universal interface.`,
+            example:`-- This playground runs real SQLite in your browser.
+-- No install needed. Every SQL object is supported.
+
+SELECT 'Welcome to DataEngineer.dev!' AS message,
+       datetime('now')                AS current_time;`,
+            challenge:`Run the example to see SQLite working live.`,
+            starter:`SELECT 'Welcome to DataEngineer.dev!' AS message,\n       datetime('now') AS current_time;`
+          },
+          { id:'tables', title:'Tables, columns & data types', icon:'📋',
+            explain:`A <strong>table</strong> holds one entity type. Each <strong>column</strong> has a name and type. Each <strong>row</strong> is one record.\n\nCore types:\n• <code>INTEGER</code> — whole numbers\n• <code>TEXT / VARCHAR(n)</code> — strings\n• <code>REAL / DECIMAL</code> — decimals\n• <code>DATE / DATETIME</code> — timestamps\n• <code>BOOLEAN</code> — true/false\n• <code>BLOB</code> — binary data`,
+            example:`CREATE TABLE employees (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  name       TEXT    NOT NULL,
+  department TEXT    NOT NULL,
+  salary     REAL    NOT NULL,
+  joined     TEXT    DEFAULT (date('now'))
+);
+
+INSERT INTO employees (name, department, salary) VALUES
+  ('Alice',   'Engineering', 95000),
+  ('Bob',     'Marketing',   72000),
+  ('Carol',   'Engineering', 105000),
+  ('Dave',    'HR',          68000),
+  ('Eve',     'Marketing',   81000),
+  ('Frank',   'Engineering', 98000);
+
+SELECT * FROM employees;`,
+            challenge:`Create the employees table, insert 6 rows, and select all.`,
+            starter:`CREATE TABLE employees (\n  id         INTEGER PRIMARY KEY AUTOINCREMENT,\n  name       TEXT    NOT NULL,\n  department TEXT    NOT NULL,\n  salary     REAL    NOT NULL,\n  joined     TEXT    DEFAULT (date('now'))\n);\n\nINSERT INTO employees (name, department, salary) VALUES\n  ('Alice',   'Engineering', 95000),\n  ('Bob',     'Marketing',   72000),\n  ('Carol',   'Engineering', 105000),\n  ('Dave',    'HR',          68000),\n  ('Eve',     'Marketing',   81000),\n  ('Frank',   'Engineering', 98000);\n\nSELECT * FROM employees;`
+          }
+        ]
+      },
+      {
+        id:'ddl', title:'DDL — Schema Design', level:'easy', icon:'🏗️',
+        desc:'CREATE, ALTER, DROP — build and manage your data structures.',
+        subs:[
+          { id:'create', title:'CREATE TABLE & constraints', icon:'➕',
+            explain:`<code>CREATE TABLE</code> defines structure with columns and constraints:\n• <code>PRIMARY KEY</code> — unique row identifier\n• <code>NOT NULL</code> — must always have a value\n• <code>UNIQUE</code> — no duplicates allowed\n• <code>DEFAULT value</code> — fallback when omitted\n• <code>CHECK(expr)</code> — enforce a condition\n• <code>FOREIGN KEY</code> — link to another table`,
+            example:`CREATE TABLE products (
+  id        INTEGER  PRIMARY KEY AUTOINCREMENT,
+  sku       TEXT     NOT NULL UNIQUE,
+  name      TEXT     NOT NULL,
+  price     REAL     NOT NULL CHECK(price >= 0),
+  stock     INTEGER  DEFAULT 0  CHECK(stock >= 0),
+  category  TEXT     NOT NULL,
+  active    INTEGER  DEFAULT 1
+);
+
+INSERT INTO products (sku, name, price, stock, category) VALUES
+  ('LPT-001', 'Pro Laptop',    1299.99, 25, 'Electronics'),
+  ('MSE-001', 'Wireless Mouse',  49.99, 80, 'Electronics'),
+  ('CHR-001', 'Ergonomic Chair', 399.00, 12, 'Furniture'),
+  ('DSK-001', 'Standing Desk',  599.00,  8, 'Furniture');
+
+SELECT * FROM products;`,
+            challenge:`Create a products table with all constraints. Insert 4 rows and select them.`,
+            starter:`CREATE TABLE products (\n  id       INTEGER PRIMARY KEY AUTOINCREMENT,\n  sku      TEXT    NOT NULL UNIQUE,\n  name     TEXT    NOT NULL,\n  price    REAL    NOT NULL CHECK(price >= 0),\n  stock    INTEGER DEFAULT 0,\n  category TEXT    NOT NULL\n);\n\nINSERT INTO products (sku, name, price, stock, category) VALUES\n  ('LPT-001','Pro Laptop',1299.99,25,'Electronics'),\n  ('MSE-001','Wireless Mouse',49.99,80,'Electronics'),\n  ('CHR-001','Ergonomic Chair',399.00,12,'Furniture');\n\nSELECT * FROM products;`
+          },
+          { id:'alter-drop', title:'ALTER TABLE & DROP', icon:'✏️',
+            explain:`Modify structure after creation:\n<code>ALTER TABLE t ADD COLUMN col TYPE</code>\n<code>ALTER TABLE t RENAME COLUMN old TO new</code>\n<code>ALTER TABLE t RENAME TO new_name</code>\n<code>DROP TABLE t</code> — permanently deletes table and data\n\n⚠️ DROP is irreversible — no undo in production!`,
+            example:`CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT);
+INSERT INTO users VALUES (1,'alice_de'),(2,'bob_data');
+
+-- Add columns
+ALTER TABLE users ADD COLUMN email TEXT;
+ALTER TABLE users ADD COLUMN tier  TEXT DEFAULT 'free';
+
+-- Populate new columns
+UPDATE users SET email = username || '@example.com';
+UPDATE users SET tier  = 'pro' WHERE id = 1;
+
+SELECT * FROM users;`,
+            challenge:`Create a users table, add email and tier columns, then populate them.`,
+            starter:`CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT);\nINSERT INTO users VALUES (1,'alice_de'),(2,'bob_data');\n\nALTER TABLE users ADD COLUMN email TEXT;\nALTER TABLE users ADD COLUMN tier  TEXT DEFAULT 'free';\n\nUPDATE users SET email = username || '@example.com';\nUPDATE users SET tier  = 'pro' WHERE id = 1;\n\nSELECT * FROM users;`
+          }
+        ]
+      },
+      {
+        id:'dml', title:'DML — Data Manipulation', level:'easy', icon:'✍️',
+        desc:'INSERT, UPDATE, DELETE — work with row-level data.',
+        subs:[
+          { id:'insert', title:'INSERT INTO', icon:'📥',
+            explain:`Add rows to a table. Three patterns:\n1. Single row with named columns\n2. Multiple rows in one statement\n3. INSERT … SELECT — copy from another table\n\nAlways name columns explicitly to guard against schema changes.`,
+            example:`CREATE TABLE pipeline_runs (
+  id        INTEGER PRIMARY KEY,
+  pipeline  TEXT,
+  status    TEXT,
+  rows_proc INTEGER,
+  run_at    TEXT DEFAULT (datetime('now'))
+);
+
+-- Single row
+INSERT INTO pipeline_runs (id, pipeline, status, rows_proc)
+VALUES (1, 'sales_etl', 'success', 125430);
+
+-- Multiple rows at once
+INSERT INTO pipeline_runs (id, pipeline, status, rows_proc) VALUES
+  (2, 'user_sync',    'success', 8821),
+  (3, 'log_ingest',   'failed',  0),
+  (4, 'inventory_etl','success', 44200);
+
+SELECT * FROM pipeline_runs;`,
+            challenge:`Create a pipeline_runs table and insert 4 rows with different statuses.`,
+            starter:`CREATE TABLE pipeline_runs (\n  id        INTEGER PRIMARY KEY,\n  pipeline  TEXT,\n  status    TEXT,\n  rows_proc INTEGER,\n  run_at    TEXT DEFAULT (datetime('now'))\n);\n\nINSERT INTO pipeline_runs (id, pipeline, status, rows_proc) VALUES\n  (1,'sales_etl','success',125430),\n  (2,'user_sync','success',8821),\n  (3,'log_ingest','failed',0),\n  (4,'inventory_etl','success',44200);\n\nSELECT * FROM pipeline_runs;`
+          },
+          { id:'update-delete', title:'UPDATE & DELETE', icon:'🔄',
+            explain:`<strong>UPDATE:</strong> Modifies existing rows. Always use WHERE — without it every row changes.\n<code>UPDATE t SET col=val WHERE condition;</code>\n\n<strong>DELETE:</strong> Removes rows. Without WHERE it clears the whole table.\n<code>DELETE FROM t WHERE condition;</code>\n\nPro tip: run the same WHERE in a SELECT first to preview what will be affected.`,
+            example:`CREATE TABLE jobs (id INT, name TEXT, status TEXT, retries INT DEFAULT 0);
+INSERT INTO jobs VALUES
+  (1,'extract_sales','pending',0),
+  (2,'transform_users','pending',0),
+  (3,'load_warehouse','pending',0),
+  (4,'cleanup_temp','pending',0);
+
+-- Mark a job as running
+UPDATE jobs SET status = 'running' WHERE id = 1;
+
+-- Mark it complete, reset retries
+UPDATE jobs SET status = 'done', retries = 0 WHERE id = 1;
+
+-- Delete completed jobs
+DELETE FROM jobs WHERE status = 'done';
+
+SELECT * FROM jobs ORDER BY id;`,
+            challenge:`Create a jobs table, update statuses, and delete completed ones.`,
+            starter:`CREATE TABLE jobs (id INT, name TEXT, status TEXT, retries INT DEFAULT 0);\nINSERT INTO jobs VALUES\n  (1,'extract_sales','pending',0),\n  (2,'transform_users','pending',0),\n  (3,'load_warehouse','pending',0);\n\nUPDATE jobs SET status = 'running' WHERE id = 1;\nUPDATE jobs SET status = 'done' WHERE id = 1;\nDELETE FROM jobs WHERE status = 'done';\n\nSELECT * FROM jobs;`
+          }
+        ]
+      },
+      {
+        id:'queries', title:'Querying Data', level:'easy', icon:'🔍',
+        desc:'SELECT, WHERE, ORDER BY, LIMIT — slice and filter datasets.',
+        subs:[
+          { id:'select', title:'SELECT, DISTINCT, aliases', icon:'📤',
+            explain:`The anatomy of SELECT:\n• <code>SELECT *</code> — all columns (avoid in production)\n• <code>SELECT col AS alias</code> — rename output column\n• <code>SELECT DISTINCT col</code> — deduplicate\n• <code>SELECT expr AS label</code> — computed column\n\nIn data engineering, always name columns explicitly — schema drift breaks pipelines.`,
+            example:`CREATE TABLE events (id INT, user_id INT, event_type TEXT, country TEXT, ts TEXT);
+INSERT INTO events VALUES
+  (1,101,'page_view','IN','2024-01-15 09:00'),
+  (2,102,'purchase', 'US','2024-01-15 09:05'),
+  (3,101,'purchase', 'IN','2024-01-15 09:10'),
+  (4,103,'page_view','UK','2024-01-15 09:15'),
+  (5,104,'signup',   'IN','2024-01-15 09:20'),
+  (6,102,'page_view','US','2024-01-15 09:25');
+
+-- Named columns with alias
+SELECT id, user_id, event_type AS event, country FROM events;
+
+-- Distinct countries
+-- SELECT DISTINCT country FROM events;
+
+-- Computed column
+-- SELECT id, event_type, user_id || '-' || country AS user_region FROM events;`,
+            challenge:`Select distinct event types from the events table.`,
+            starter:`CREATE TABLE events (id INT, user_id INT, event_type TEXT, country TEXT, ts TEXT);\nINSERT INTO events VALUES\n  (1,101,'page_view','IN','2024-01-15 09:00'),\n  (2,102,'purchase', 'US','2024-01-15 09:05'),\n  (3,101,'purchase', 'IN','2024-01-15 09:10'),\n  (4,103,'page_view','UK','2024-01-15 09:15'),\n  (5,104,'signup',   'IN','2024-01-15 09:20'),\n  (6,102,'page_view','US','2024-01-15 09:25');\n\nSELECT DISTINCT event_type FROM events;`
+          },
+          { id:'where', title:'WHERE — filtering rows', icon:'🔎',
+            explain:`Filter rows before they're returned:\n• <code>= != &lt; &gt; &lt;= &gt;=</code>\n• <code>BETWEEN a AND b</code>\n• <code>IN (a, b, c)</code>\n• <code>LIKE 'pat%'</code> — % any chars, _ one char\n• <code>IS NULL / IS NOT NULL</code>\n• <code>AND / OR / NOT</code>`,
+            example:`CREATE TABLE logs (id INT, level TEXT, service TEXT, msg TEXT, ts TEXT);
+INSERT INTO logs VALUES
+  (1,'ERROR','api-gateway','Timeout',  '2024-01-15 10:00'),
+  (2,'INFO', 'worker',     'Job start','2024-01-15 10:01'),
+  (3,'WARN', 'api-gateway','High load','2024-01-15 10:02'),
+  (4,'ERROR','worker',     'OOM kill', '2024-01-15 10:03'),
+  (5,'INFO', 'scheduler',  'Run tick', '2024-01-15 10:04'),
+  (6,'ERROR','scheduler',  'Stale job','2024-01-15 10:05');
+
+-- All errors
+SELECT * FROM logs WHERE level = 'ERROR';
+
+-- Errors from specific services
+-- SELECT * FROM logs WHERE level = 'ERROR' AND service IN ('api-gateway','scheduler');
+
+-- Messages containing 'Job'
+-- SELECT * FROM logs WHERE msg LIKE '%Job%';`,
+            challenge:`Find all ERROR logs from the api-gateway service.`,
+            starter:`CREATE TABLE logs (id INT, level TEXT, service TEXT, msg TEXT, ts TEXT);\nINSERT INTO logs VALUES\n  (1,'ERROR','api-gateway','Timeout',  '2024-01-15 10:00'),\n  (2,'INFO', 'worker',     'Job start','2024-01-15 10:01'),\n  (3,'WARN', 'api-gateway','High load','2024-01-15 10:02'),\n  (4,'ERROR','worker',     'OOM kill', '2024-01-15 10:03'),\n  (5,'INFO', 'scheduler',  'Run tick', '2024-01-15 10:04'),\n  (6,'ERROR','scheduler',  'Stale job','2024-01-15 10:05');\n\nSELECT * FROM logs\nWHERE level = 'ERROR' AND service = 'api-gateway';`
+          },
+          { id:'order-limit', title:'ORDER BY, LIMIT & OFFSET', icon:'📊',
+            explain:`Sort and paginate:\n• <code>ORDER BY col ASC</code> — default\n• <code>ORDER BY col DESC</code>\n• <code>ORDER BY col1, col2</code> — multi-column sort\n• <code>LIMIT n</code> — cap rows\n• <code>LIMIT n OFFSET m</code> — skip m, return n (pagination)`,
+            example:`CREATE TABLE pipeline_runs (id INT, name TEXT, duration_s REAL, status TEXT);
+INSERT INTO pipeline_runs VALUES
+  (1,'sales_etl',    142.3,'success'),
+  (2,'user_sync',     38.1,'success'),
+  (3,'log_ingest',   891.5,'success'),
+  (4,'inventory_etl', 55.2,'failed'),
+  (5,'billing_sync',  23.7,'success'),
+  (6,'ml_features',  670.0,'success');
+
+-- Slowest 3 pipelines
+SELECT name, duration_s FROM pipeline_runs
+ORDER BY duration_s DESC LIMIT 3;
+
+-- Page 2 (skip first 3)
+-- SELECT name, duration_s FROM pipeline_runs
+-- ORDER BY duration_s DESC LIMIT 3 OFFSET 3;`,
+            challenge:`Find the 3 fastest pipeline runs by duration.`,
+            starter:`CREATE TABLE pipeline_runs (id INT, name TEXT, duration_s REAL, status TEXT);\nINSERT INTO pipeline_runs VALUES\n  (1,'sales_etl',142.3,'success'),(2,'user_sync',38.1,'success'),\n  (3,'log_ingest',891.5,'success'),(4,'inventory_etl',55.2,'failed'),\n  (5,'billing_sync',23.7,'success'),(6,'ml_features',670.0,'success');\n\nSELECT name, duration_s\nFROM pipeline_runs\nORDER BY duration_s ASC LIMIT 3;`
+          }
+        ]
+      },
+      {
+        id:'agg', title:'Aggregates & Grouping', level:'medium', icon:'📈',
+        desc:'COUNT, SUM, AVG, GROUP BY, HAVING — summarise your data.',
+        subs:[
+          { id:'agg-fns', title:'Aggregate functions', icon:'🧮',
+            explain:`Compute summaries across multiple rows:\n• <code>COUNT(*)</code> — total rows\n• <code>COUNT(col)</code> — non-null count\n• <code>SUM(col)</code> — total\n• <code>AVG(col)</code> — mean\n• <code>MIN / MAX</code> — extremes\n• <code>GROUP_CONCAT(col)</code> — join values as string (SQLite)`,
+            example:`CREATE TABLE sales (id INT, rep TEXT, region TEXT, amount REAL, quarter INT);
+INSERT INTO sales VALUES
+  (1,'Alice','North',12000,1),(2,'Bob','South',8500,1),
+  (3,'Alice','North',15000,2),(4,'Carol','East',11000,1),
+  (5,'Bob','South',9200,2),(6,'Carol','East',13500,2),
+  (7,'Alice','North',18000,3),(8,'Bob','South',7800,3);
+
+SELECT
+  COUNT(*)              AS total_deals,
+  ROUND(SUM(amount),2)  AS total_revenue,
+  ROUND(AVG(amount),2)  AS avg_deal,
+  MIN(amount)           AS min_deal,
+  MAX(amount)           AS max_deal
+FROM sales;`,
+            challenge:`Calculate the total, average, min, and max deal amounts.`,
+            starter:`CREATE TABLE sales (id INT, rep TEXT, region TEXT, amount REAL, quarter INT);\nINSERT INTO sales VALUES\n  (1,'Alice','North',12000,1),(2,'Bob','South',8500,1),\n  (3,'Alice','North',15000,2),(4,'Carol','East',11000,1),\n  (5,'Bob','South',9200,2),(6,'Carol','East',13500,2),\n  (7,'Alice','North',18000,3),(8,'Bob','South',7800,3);\n\nSELECT\n  COUNT(*) AS deals,\n  ROUND(SUM(amount),2) AS revenue,\n  ROUND(AVG(amount),2) AS avg_deal\nFROM sales;`
+          },
+          { id:'groupby', title:'GROUP BY & HAVING', icon:'🗂️',
+            explain:`<code>GROUP BY</code> collapses rows into groups; aggregate functions summarise each group.\n\nExecution order:\n<code>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</code>\n\n• <code>WHERE</code> filters rows <em>before</em> grouping\n• <code>HAVING</code> filters groups <em>after</em> aggregation`,
+            example:`CREATE TABLE sales (id INT, rep TEXT, region TEXT, amount REAL, quarter INT);
+INSERT INTO sales VALUES
+  (1,'Alice','North',12000,1),(2,'Bob','South',8500,1),
+  (3,'Alice','North',15000,2),(4,'Carol','East',11000,1),
+  (5,'Bob','South',9200,2),(6,'Carol','East',13500,2),
+  (7,'Alice','North',18000,3),(8,'Bob','South',7800,3);
+
+-- Revenue per rep
+SELECT rep,
+       COUNT(*)             AS deals,
+       ROUND(SUM(amount),2) AS revenue
+FROM sales
+GROUP BY rep
+HAVING SUM(amount) > 25000
+ORDER BY revenue DESC;`,
+            challenge:`Find reps with total revenue above $25,000. Show rep, deals, and revenue.`,
+            starter:`CREATE TABLE sales (id INT, rep TEXT, region TEXT, amount REAL, quarter INT);\nINSERT INTO sales VALUES\n  (1,'Alice','North',12000,1),(2,'Bob','South',8500,1),\n  (3,'Alice','North',15000,2),(4,'Carol','East',11000,1),\n  (5,'Bob','South',9200,2),(6,'Carol','East',13500,2),\n  (7,'Alice','North',18000,3),(8,'Bob','South',7800,3);\n\nSELECT rep, COUNT(*) AS deals, ROUND(SUM(amount),2) AS revenue\nFROM sales\nGROUP BY rep\nHAVING SUM(amount) > 25000\nORDER BY revenue DESC;`
+          }
+        ]
+      },
+      {
+        id:'joins', title:'JOINs', level:'medium', icon:'🔗',
+        desc:'INNER, LEFT, RIGHT, FULL — combine data across tables.',
+        subs:[
+          { id:'inner', title:'INNER JOIN', icon:'🤝',
+            explain:`Returns only rows with a match in both tables. Non-matching rows from either side are excluded.\n\n<code>FROM t1 INNER JOIN t2 ON t1.id = t2.fk</code>\n\nUse table aliases (<code>t1</code>, <code>e</code>) to keep queries concise.`,
+            example:`CREATE TABLE departments (id INT, name TEXT, budget INT);
+INSERT INTO departments VALUES (1,'Engineering',500000),(2,'Marketing',300000),(3,'HR',150000);
+
+CREATE TABLE employees (id INT, name TEXT, dept_id INT, salary INT);
+INSERT INTO employees VALUES
+  (1,'Alice',1,95000),(2,'Bob',2,72000),
+  (3,'Carol',1,105000),(4,'Dave',3,68000),(5,'Eve',2,81000);
+
+SELECT e.name, d.name AS department, e.salary,
+       ROUND(e.salary * 100.0 / d.budget, 2) AS salary_pct_of_budget
+FROM employees e
+INNER JOIN departments d ON e.dept_id = d.id
+ORDER BY e.salary DESC;`,
+            challenge:`List each employee's name, department, salary, and what % of the budget their salary is.`,
+            starter:`CREATE TABLE departments (id INT, name TEXT, budget INT);\nINSERT INTO departments VALUES (1,'Engineering',500000),(2,'Marketing',300000),(3,'HR',150000);\n\nCREATE TABLE employees (id INT, name TEXT, dept_id INT, salary INT);\nINSERT INTO employees VALUES\n  (1,'Alice',1,95000),(2,'Bob',2,72000),\n  (3,'Carol',1,105000),(4,'Dave',3,68000),(5,'Eve',2,81000);\n\nSELECT e.name, d.name AS department, e.salary\nFROM employees e\nINNER JOIN departments d ON e.dept_id = d.id\nORDER BY e.salary DESC;`
+          },
+          { id:'left-multi', title:'LEFT JOIN & multi-table JOINs', icon:'⬅️',
+            explain:`<strong>LEFT JOIN:</strong> All rows from the left table, plus matching right rows. Non-matching right = NULL.\n\nChain multiple JOINs to connect three or more tables. Each JOIN adds one more table.`,
+            example:`CREATE TABLE customers (id INT, name TEXT, tier TEXT);
+INSERT INTO customers VALUES (1,'Alice','pro'),(2,'Bob','free'),(3,'Carol','pro'),(4,'Dave','free');
+
+CREATE TABLE orders (id INT, cust_id INT, product TEXT, amount REAL);
+INSERT INTO orders VALUES (1,1,'Laptop',999),(2,1,'Mouse',49),(3,3,'Keyboard',79);
+-- Bob and Dave have no orders
+
+CREATE TABLE products (name TEXT, category TEXT);
+INSERT INTO products VALUES ('Laptop','Electronics'),('Mouse','Electronics'),('Keyboard','Electronics');
+
+SELECT c.name, c.tier,
+       COUNT(o.id) AS order_count,
+       COALESCE(SUM(o.amount),0) AS total_spent,
+       GROUP_CONCAT(p.category) AS categories
+FROM customers c
+LEFT JOIN orders o ON c.id = o.cust_id
+LEFT JOIN products p ON o.product = p.name
+GROUP BY c.id, c.name, c.tier
+ORDER BY total_spent DESC;`,
+            challenge:`Show all customers with their order count and total spent (0 if none).`,
+            starter:`CREATE TABLE customers (id INT, name TEXT, tier TEXT);\nINSERT INTO customers VALUES (1,'Alice','pro'),(2,'Bob','free'),(3,'Carol','pro'),(4,'Dave','free');\n\nCREATE TABLE orders (id INT, cust_id INT, product TEXT, amount REAL);\nINSERT INTO orders VALUES (1,1,'Laptop',999),(2,1,'Mouse',49),(3,3,'Keyboard',79);\n\nSELECT c.name, c.tier,\n       COUNT(o.id) AS order_count,\n       COALESCE(SUM(o.amount),0) AS total_spent\nFROM customers c\nLEFT JOIN orders o ON c.id = o.cust_id\nGROUP BY c.id, c.name, c.tier\nORDER BY total_spent DESC;`
+          }
+        ]
+      },
+      {
+        id:'subq', title:'Subqueries & CTEs', level:'medium', icon:'🔄',
+        desc:'Nested queries and WITH clauses — the data engineer\'s power tools.',
+        subs:[
+          { id:'subquery', title:'Subqueries in WHERE & FROM', icon:'📦',
+            explain:`A subquery is a query inside another query:\n• In <code>WHERE</code>: <code>WHERE salary > (SELECT AVG(salary) ...)</code>\n• In <code>FROM</code>: treat subquery result as a table\n• Correlated: inner query references outer query's row`,
+            example:`CREATE TABLE employees (id INT, name TEXT, dept TEXT, salary INT);
+INSERT INTO employees VALUES
+  (1,'Alice','Engineering',95000),(2,'Bob','Marketing',72000),
+  (3,'Carol','Engineering',105000),(4,'Dave','HR',68000),
+  (5,'Eve','Marketing',81000),(6,'Frank','Engineering',98000);
+
+-- WHO earns above average?
+SELECT name, dept, salary,
+       salary - (SELECT ROUND(AVG(salary)) FROM employees) AS vs_avg
+FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees)
+ORDER BY salary DESC;`,
+            challenge:`Find employees who earn above the company average. Show the difference vs average.`,
+            starter:`CREATE TABLE employees (id INT, name TEXT, dept TEXT, salary INT);\nINSERT INTO employees VALUES\n  (1,'Alice','Engineering',95000),(2,'Bob','Marketing',72000),\n  (3,'Carol','Engineering',105000),(4,'Dave','HR',68000),\n  (5,'Eve','Marketing',81000),(6,'Frank','Engineering',98000);\n\nSELECT name, dept, salary,\n       salary - (SELECT ROUND(AVG(salary)) FROM employees) AS vs_avg\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees)\nORDER BY salary DESC;`
+          },
+          { id:'cte', title:'CTEs — WITH clause', icon:'📝',
+            explain:`A CTE (Common Table Expression) is a named temp result defined before the main query. It makes complex queries readable — like a let statement in code.\n\nCTEs can reference each other and can be recursive (great for hierarchies and graphs).`,
+            example:`CREATE TABLE events (id INT, user_id INT, event TEXT, ts TEXT);
+INSERT INTO events VALUES
+  (1,101,'page_view','2024-01-01'),(2,101,'signup','2024-01-01'),
+  (3,102,'page_view','2024-01-02'),(4,101,'purchase','2024-01-03'),
+  (5,103,'signup','2024-01-03'),(6,102,'purchase','2024-01-04'),
+  (7,103,'page_view','2024-01-04'),(8,103,'purchase','2024-01-05');
+
+WITH user_actions AS (
+  SELECT user_id,
+         COUNT(*) AS total_events,
+         SUM(CASE WHEN event='purchase' THEN 1 ELSE 0 END) AS purchases
+  FROM events GROUP BY user_id
+),
+conversion AS (
+  SELECT *, ROUND(purchases * 100.0 / total_events, 1) AS conversion_rate
+  FROM user_actions
+)
+SELECT * FROM conversion ORDER BY conversion_rate DESC;`,
+            challenge:`Use a CTE to calculate each user's total events, purchases, and conversion rate.`,
+            starter:`CREATE TABLE events (id INT, user_id INT, event TEXT, ts TEXT);\nINSERT INTO events VALUES\n  (1,101,'page_view','2024-01-01'),(2,101,'signup','2024-01-01'),\n  (3,102,'page_view','2024-01-02'),(4,101,'purchase','2024-01-03'),\n  (5,103,'signup','2024-01-03'),(6,102,'purchase','2024-01-04'),\n  (7,103,'page_view','2024-01-04'),(8,103,'purchase','2024-01-05');\n\nWITH user_actions AS (\n  SELECT user_id, COUNT(*) AS total_events,\n         SUM(CASE WHEN event='purchase' THEN 1 ELSE 0 END) AS purchases\n  FROM events GROUP BY user_id\n)\nSELECT *, ROUND(purchases * 100.0 / total_events, 1) AS conv_rate\nFROM user_actions\nORDER BY conv_rate DESC;`
+          }
+        ]
+      },
+      {
+        id:'advanced', title:'Advanced SQL', level:'hard', icon:'🚀',
+        desc:'Window functions, views, indexes, transactions — production-grade SQL.',
+        subs:[
+          { id:'window', title:'Window functions', icon:'🪟',
+            explain:`Window functions operate over a "window" of rows related to the current row — unlike GROUP BY they don't collapse rows.\n\n<code>fn() OVER (PARTITION BY col ORDER BY col2 ROWS BETWEEN ...)</code>\n\nEssential for data engineering:\n• <code>ROW_NUMBER()</code> — deduplication\n• <code>RANK() / DENSE_RANK()</code> — leaderboards\n• <code>LAG(col,n) / LEAD(col,n)</code> — compare to prev/next\n• <code>SUM OVER ()</code> — running totals\n• <code>NTILE(n)</code> — percentile buckets`,
+            example:`CREATE TABLE daily_sales (day TEXT, amount REAL);
+INSERT INTO daily_sales VALUES
+  ('2024-01-01',1200),('2024-01-02',980),('2024-01-03',1450),
+  ('2024-01-04',1100),('2024-01-05',1680),('2024-01-06',920),
+  ('2024-01-07',2100);
+
+SELECT day, amount,
+       ROUND(AVG(amount) OVER (
+         ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+       ), 2) AS rolling_3day_avg,
+       SUM(amount) OVER (ORDER BY day) AS cumulative_total,
+       amount - LAG(amount,1) OVER (ORDER BY day) AS day_over_day
+FROM daily_sales;`,
+            challenge:`Calculate rolling 3-day average, cumulative total, and day-over-day change.`,
+            starter:`CREATE TABLE daily_sales (day TEXT, amount REAL);\nINSERT INTO daily_sales VALUES\n  ('2024-01-01',1200),('2024-01-02',980),('2024-01-03',1450),\n  ('2024-01-04',1100),('2024-01-05',1680),('2024-01-06',920),\n  ('2024-01-07',2100);\n\nSELECT day, amount,\n       ROUND(AVG(amount) OVER (\n         ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n       ), 2) AS rolling_avg,\n       SUM(amount) OVER (ORDER BY day) AS cumulative\nFROM daily_sales;`
+          },
+          { id:'views', title:'VIEWs', icon:'🖼️',
+            explain:`A VIEW is a saved SELECT — query it like a table. It reruns the query each time.\n\n<code>CREATE VIEW v AS SELECT ...;</code>\n\nUse for:\n• Hiding JOIN complexity from BI tools\n• Enforcing column access control\n• Giving clean table-like interface to complex queries`,
+            example:`CREATE TABLE raw_events (id INT, uid INT, event TEXT, country TEXT, ts TEXT);
+INSERT INTO raw_events VALUES
+  (1,101,'purchase','IN','2024-01-15'),(2,102,'signup','US','2024-01-15'),
+  (3,101,'page_view','IN','2024-01-15'),(4,103,'purchase','UK','2024-01-16'),
+  (5,102,'purchase','US','2024-01-16'),(6,104,'signup','IN','2024-01-17');
+
+CREATE VIEW purchase_summary AS
+  SELECT country,
+         COUNT(*) AS purchases,
+         COUNT(DISTINCT uid) AS unique_buyers
+  FROM raw_events
+  WHERE event = 'purchase'
+  GROUP BY country;
+
+-- Query the view like a table
+SELECT * FROM purchase_summary ORDER BY purchases DESC;`,
+            challenge:`Create a view that summarises purchases by country, then query it.`,
+            starter:`CREATE TABLE raw_events (id INT, uid INT, event TEXT, country TEXT, ts TEXT);\nINSERT INTO raw_events VALUES\n  (1,101,'purchase','IN','2024-01-15'),(2,102,'signup','US','2024-01-15'),\n  (3,101,'page_view','IN','2024-01-15'),(4,103,'purchase','UK','2024-01-16'),\n  (5,102,'purchase','US','2024-01-16'),(6,104,'signup','IN','2024-01-17');\n\nCREATE VIEW purchase_summary AS\n  SELECT country, COUNT(*) AS purchases, COUNT(DISTINCT uid) AS unique_buyers\n  FROM raw_events WHERE event = 'purchase'\n  GROUP BY country;\n\nSELECT * FROM purchase_summary ORDER BY purchases DESC;`
+          },
+          { id:'index-tx', title:'Indexes & Transactions', icon:'⚡',
+            explain:`<strong>Indexes</strong> speed up queries at the cost of write overhead and storage.\n<code>CREATE INDEX idx ON t(col);</code>\n<code>CREATE UNIQUE INDEX idx ON t(col);</code>\n\n<strong>Transactions</strong> group statements atomically (ACID):\n• <code>BEGIN</code> — start\n• <code>COMMIT</code> — save all\n• <code>ROLLBACK</code> — undo all\n\nCritical in data pipelines to keep source and target in sync.`,
+            example:`CREATE TABLE accounts (id INT, owner TEXT, balance REAL);
+INSERT INTO accounts VALUES (1,'Alice',10000),(2,'Bob',5000),(3,'Pipeline',0);
+
+CREATE INDEX idx_accounts_owner ON accounts(owner);
+
+SELECT 'Before:' AS phase, owner, balance FROM accounts;
+
+-- Atomic transfer: Alice → Bob
+BEGIN;
+  UPDATE accounts SET balance = balance - 2000 WHERE id = 1;
+  UPDATE accounts SET balance = balance + 2000 WHERE id = 2;
+COMMIT;
+
+SELECT 'After:' AS phase, owner, balance FROM accounts;`,
+            challenge:`Create an accounts table with an index, then do an atomic transfer with a transaction.`,
+            starter:`CREATE TABLE accounts (id INT, owner TEXT, balance REAL);\nINSERT INTO accounts VALUES (1,'Alice',10000),(2,'Bob',5000);\n\nCREATE INDEX idx_owner ON accounts(owner);\n\nSELECT 'Before' AS phase, owner, balance FROM accounts;\n\nBEGIN;\n  UPDATE accounts SET balance = balance - 2000 WHERE id = 1;\n  UPDATE accounts SET balance = balance + 2000 WHERE id = 2;\nCOMMIT;\n\nSELECT 'After' AS phase, owner, balance FROM accounts;`
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id:'pyspark', title:'PySpark', icon:'⚡', free:false,
+    desc:'Distributed data processing with Apache Spark — DataFrames, transformations, and large-scale ETL.',
+    topics:[], locked:true,
+    comingSoon:false
+  },
+  {
+    id:'airflow', title:'Apache Airflow', icon:'🌬️', free:false,
+    desc:'Orchestrate complex data pipelines with DAGs, operators, and schedule-based automation.',
+    topics:[], locked:true
+  },
+  {
+    id:'dbt', title:'dbt (data build tool)', icon:'🔧', free:false,
+    desc:'Transform data in your warehouse with version-controlled SQL models and tests.',
+    topics:[], locked:true
+  },
+  {
+    id:'kafka', title:'Apache Kafka', icon:'📨', free:false,
+    desc:'Real-time streaming data pipelines — producers, consumers, topics, and stream processing.',
+    topics:[], locked:true
+  },
+  {
+    id:'python-de', title:'Python for Data Eng', icon:'🐍', free:false,
+    desc:'Pandas, file I/O, REST APIs, cloud SDKs — the Python toolkit every data engineer needs.',
+    topics:[], locked:true
+  }
+];
+
+const SNIPPETS = [
+  {t:'Create table',    c:`CREATE TABLE my_table (\n  id   INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);`},
+  {t:'Insert rows',     c:`INSERT INTO my_table (name) VALUES ('Alice'), ('Bob');`},
+  {t:'Select all',      c:`SELECT * FROM my_table;`},
+  {t:'Where filter',   c:`SELECT * FROM my_table WHERE id > 1;`},
+  {t:'Update row',      c:`UPDATE my_table SET name = 'Carol' WHERE id = 1;`},
+  {t:'Delete row',      c:`DELETE FROM my_table WHERE id = 2;`},
+  {t:'Add column',      c:`ALTER TABLE my_table ADD COLUMN email TEXT;`},
+  {t:'Group by',        c:`SELECT name, COUNT(*) AS n FROM my_table GROUP BY name;`},
+  {t:'Create view',     c:`CREATE VIEW v AS SELECT * FROM my_table;`},
+  {t:'Create index',    c:`CREATE INDEX idx ON my_table(name);`},
+  {t:'Transaction',     c:`BEGIN;\n  UPDATE accounts SET balance = balance - 100 WHERE id=1;\n  UPDATE accounts SET balance = balance + 100 WHERE id=2;\nCOMMIT;`},
+  {t:'List all tables', c:`SELECT name FROM sqlite_master WHERE type='table';`},
+];
+
+/* ═══════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════ */
+let SQL = null, db = null;
+let done = new Set(JSON.parse(localStorage.getItem('de_done')||'[]'));
+let curMod = null, curTopic = null, curTab = 'theory', curSubIdx = 0;
+
+async function initSQL() {
+  SQL = await initSqlJs({locateFile:f=>`https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${f}`});
+  resetDB();
+}
+function resetDB(){ if(SQL) db = new SQL.Database(); }
+initSQL();
+
+/* ═══════════════════════════════════════════════════════
+   BOOTSTRAP
+═══════════════════════════════════════════════════════ */
+renderModuleNav();
+goHome();
+
+/* ═══════════════════════════════════════════════════════
+   SIDEBAR MODULE NAV
+═══════════════════════════════════════════════════════ */
+function renderModuleNav(){
+  const el = document.getElementById('module-nav');
+  el.innerHTML = MODULES.map(m => {
+    if(m.locked){
+      return `<div class="sb-item locked">
+        <div class="sb-dot"></div>
+        <span>${m.title}</span>
+        <span class="sb-pill pill-pro">Pro</span>
+      </div>`;
+    }
+    const allDone = m.topics.every(t=>t.subs.every(s=>done.has(s.id)));
+    const modOpen = curMod?.id === m.id;
+    return `<div class="sb-module" id="sbmod-${m.id}">
+      <div class="sb-module-header ${modOpen?'open':''}" onclick="toggleModNav('${m.id}')">
+        <span class="sb-module-icon">${m.icon}</span>
+        <span class="sb-module-name">${m.title}</span>
+        <span class="sb-pill pill-free">Free</span>
+        <span class="sb-module-chev ${modOpen?'open':''}">›</span>
+      </div>
+      <div class="sb-module-items ${modOpen?'open':''}" id="sbmod-items-${m.id}">
+        ${m.topics.map(t=>{
+          const tDone = t.subs.every(s=>done.has(s.id));
+          return `<div class="sb-sub ${tDone?'done':''} ${curTopic?.id===t.id?'active':''}" onclick="openTopic('${m.id}','${t.id}')">
+            <span class="sb-sub-check">${tDone?'✓':'·'}</span>
+            <span>${t.title}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  updateProgress();
+}
+
+function toggleModNav(modId){
+  const items = document.getElementById('sbmod-items-'+modId);
+  const header = items?.previousElementSibling;
+  const chev = header?.querySelector('.sb-module-chev');
+  if(!items) return;
+  const open = items.classList.toggle('open');
+  header?.classList.toggle('open', open);
+  chev?.classList.toggle('open', open);
+}
+
+function updateProgress(){
+  const all = MODULES.find(m=>!m.locked)?.topics.reduce((a,t)=>a+t.subs.length,0)||1;
+  const pct = Math.round((done.size/all)*100);
+  document.getElementById('pct-bar').style.width = pct+'%';
+  document.getElementById('pct-label').textContent = pct+'%';
+}
+
+/* ═══════════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════════ */
+function setActive(navId){
+  document.querySelectorAll('.sb-item').forEach(e=>e.classList.remove('active'));
+  document.getElementById(navId)?.classList.add('active');
+}
+
+function setTopbar(eye,title,desc,actions=''){
+  document.getElementById('tb-eye').textContent = eye;
+  document.getElementById('tb-title').textContent = title;
+  document.getElementById('tb-desc').textContent = desc;
+  document.getElementById('tb-acts').innerHTML = actions;
+}
+
+function goHome(){
+  curMod = null; curTopic = null;
+  setActive('nav-home');
+  document.getElementById('tabbar').style.display = 'none';
+  setTopbar('Platform','DataEngineer.dev','Master data engineering — SQL, PySpark, Airflow, dbt and beyond.');
+  renderHome();
+  closeSidebar();
+}
+
+function goPlayground(){
+  curMod = null; curTopic = null;
+  setActive('nav-pg');
+  document.getElementById('tabbar').style.display = 'none';
+  setTopbar('Tool','SQL Playground','Create tables, run queries, experiment freely.');
+  renderPlayground();
+  closeSidebar();
+}
+
+function openTopic(modId, topicId){
+  const mod = MODULES.find(m=>m.id===modId);
+  const topic = mod?.topics.find(t=>t.id===topicId);
+  if(!mod||!topic) return;
+  curMod = mod; curTopic = topic; curTab = 'theory'; curSubIdx = 0;
+  document.getElementById('tabbar').style.display = 'flex';
+  setTopbar(mod.title, topic.title, topic.desc);
+  switchTab('theory');
+  renderModuleNav();
+  closeSidebar();
+}
+
+function openLockedModule(modId){
+  const mod = MODULES.find(m=>m.id===modId);
+  document.getElementById('tabbar').style.display = 'none';
+  setTopbar('Pro Module', mod.title, mod.desc);
+  document.getElementById('content').innerHTML = `
+  <div class="locked-screen">
+    <div class="lock-icon">${mod.icon}</div>
+    <div class="lock-title">${mod.title}</div>
+    <div class="lock-sub">${mod.desc}<br><br>This module is part of the <strong>Pro plan</strong>. Unlock all modules including PySpark, Airflow, dbt, Kafka, and Python for Data Engineering.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="btn btn-cta" onclick="showPricing()">🚀 Unlock Pro — ₹999/mo</button>
+      <button class="btn btn-outline" onclick="goHome()">Back to Syllabus</button>
+    </div>
+  </div>`;
+}
+
+function switchTab(tab){
+  curTab = tab;
+  ['theory','practice','challenges'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('on', t===tab);
+  });
+  if(tab==='theory') renderTheory();
+  else if(tab==='practice') renderPractice();
+  else renderChallenges();
+}
+
+/* ═══════════════════════════════════════════════════════
+   HOME PAGE
+═══════════════════════════════════════════════════════ */
+function renderHome(){
+  const sqlMod = MODULES[0];
+  const totalSubs = sqlMod.topics.reduce((a,t)=>a+t.subs.length,0);
+  document.getElementById('content').innerHTML = `
+  <!-- Hero -->
+  <div class="pipeline-hero">
+    <div class="hero-text">
+      <h1>From SQL to<br><em>production pipelines</em></h1>
+      <p>The only platform that takes you end-to-end — from writing your first SELECT to building distributed ETL with PySpark, Airflow, and dbt.</p>
+      <div class="hero-btns">
+        <button class="btn btn-cta" onclick="openTopic('sql','intro')">Start Learning Free →</button>
+        <button class="btn btn-outline" onclick="showPricing()">See Pro Plan</button>
+      </div>
+    </div>
+    <div class="pipeline-vis">
+      <svg viewBox="0 0 460 140" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <marker id="arr" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#2a3f60"/>
+          </marker>
+        </defs>
+        <!-- Pipeline stages -->
+        <g>
+          <!-- Connectors -->
+          <line x1="90" y1="70" x2="126" y2="70" stroke="#2a3f60" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="210" y1="70" x2="246" y2="70" stroke="#2a3f60" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="330" y1="70" x2="366" y2="70" stroke="#2a3f60" stroke-width="1.5" marker-end="url(#arr)"/>
+          <!-- Source box -->
+          <rect x="8" y="48" width="82" height="44" rx="8" fill="#111827" stroke="#1e2d4a" stroke-width="1"/>
+          <text x="49" y="67" text-anchor="middle" font-size="9" fill="#8899bb" font-family="Space Grotesk">SOURCE</text>
+          <text x="49" y="81" text-anchor="middle" font-size="11" fill="#e2e8f4" font-family="Space Grotesk" font-weight="600">Databases</text>
+          <!-- Extract box -->
+          <rect x="128" y="48" width="82" height="44" rx="8" fill="#111827" stroke="#00d4ff" stroke-width="1"/>
+          <text x="169" y="67" text-anchor="middle" font-size="9" fill="#00d4ff" font-family="Space Grotesk">EXTRACT</text>
+          <text x="169" y="81" text-anchor="middle" font-size="11" fill="#e2e8f4" font-family="Space Grotesk" font-weight="600">SQL / APIs</text>
+          <!-- Transform box -->
+          <rect x="248" y="48" width="82" height="44" rx="8" fill="#111827" stroke="#8b5cf6" stroke-width="1"/>
+          <text x="289" y="67" text-anchor="middle" font-size="9" fill="#8b5cf6" font-family="Space Grotesk">TRANSFORM</text>
+          <text x="289" y="81" text-anchor="middle" font-size="11" fill="#e2e8f4" font-family="Space Grotesk" font-weight="600">PySpark</text>
+          <!-- Load box -->
+          <rect x="368" y="48" width="82" height="44" rx="8" fill="#111827" stroke="#10b981" stroke-width="1"/>
+          <text x="409" y="67" text-anchor="middle" font-size="9" fill="#10b981" font-family="Space Grotesk">LOAD</text>
+          <text x="409" y="81" text-anchor="middle" font-size="11" fill="#e2e8f4" font-family="Space Grotesk" font-weight="600">Warehouse</text>
+        </g>
+        <!-- Animated dots -->
+        <circle r="4" fill="#00d4ff" opacity=".9"><animateMotion dur="3s" repeatCount="indefinite" path="M49,70 L90,70 L128,70 L169,70 L210,70 L248,70 L289,70 L330,70 L368,70 L409,70"/></circle>
+        <circle r="3" fill="#8b5cf6" opacity=".7"><animateMotion dur="3s" begin="1s" repeatCount="indefinite" path="M49,70 L90,70 L128,70 L169,70 L210,70 L248,70 L289,70 L330,70 L368,70 L409,70"/></circle>
+        <circle r="3" fill="#10b981" opacity=".6"><animateMotion dur="3s" begin="2s" repeatCount="indefinite" path="M49,70 L90,70 L128,70 L169,70 L210,70 L248,70 L289,70 L330,70 L368,70 L409,70"/></circle>
+        <!-- Labels below -->
+        <text x="49" y="110" text-anchor="middle" font-size="10" fill="#445577" font-family="Space Grotesk">MySQL · PG</text>
+        <text x="169" y="110" text-anchor="middle" font-size="10" fill="#445577" font-family="Space Grotesk">SQL ✓ Free</text>
+        <text x="289" y="110" text-anchor="middle" font-size="10" fill="#445577" font-family="Space Grotesk">PySpark 🔒</text>
+        <text x="409" y="110" text-anchor="middle" font-size="10" fill="#445577" font-family="Space Grotesk">Airflow 🔒</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-n">${MODULES.length}</div><div class="stat-l">Modules</div></div>
+    <div class="stat"><div class="stat-n">${sqlMod.topics.length}</div><div class="stat-l">SQL Topics</div></div>
+    <div class="stat"><div class="stat-n">${totalSubs}</div><div class="stat-l">Exercises</div></div>
+    <div class="stat"><div class="stat-n">${done.size}/${totalSubs}</div><div class="stat-l">Completed</div></div>
+  </div>
+
+  <!-- Modules grid -->
+  <div class="modules-section">
+    <div class="section-head">
+      <div class="section-title">All Modules</div>
+    </div>
+    <div class="modules-grid">
+      ${MODULES.map(m=>{
+        const isDone = !m.locked && m.topics.every(t=>t.subs.every(s=>done.has(s.id)));
+        const inProg = !m.locked && m.topics.some(t=>t.subs.some(s=>done.has(s.id)));
+        return `<div class="mod-card ${m.locked?'locked-mod':isDone?'done-mod':''}" onclick="${m.locked?`openLockedModule('${m.id}')`:`openTopic('${m.id}','${m.topics[0]?.id}')`}">
+          <div class="mod-icon">${m.icon}</div>
+          <div class="mod-title">${m.title}</div>
+          <div class="mod-sub">${m.desc}</div>
+          <div class="mod-footer">
+            <span class="mod-count">${m.locked?'Pro module':m.topics.length+' topics · '+m.topics.reduce((a,t)=>a+t.subs.length,0)+' exercises'}</span>
+          </div>
+          <span class="mod-lock ${m.locked?'sb-pill pill-pro':'sb-pill pill-free'}">${m.locked?'🔒 Pro':'✓ Free'}</span>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+
+  <!-- Pricing strip -->
+  <div class="pricing-strip">
+    <div class="ps-text">
+      <div class="ps-title">Ready to go beyond SQL?</div>
+      <div class="ps-sub">Unlock PySpark, Airflow, dbt, Kafka, and Python for Data Engineering. Real-world projects included.</div>
+    </div>
+    <div class="ps-actions">
+      <span class="ps-price">₹999 / month</span>
+      <button class="btn btn-cta" onclick="showPricing()">Get Pro Access</button>
+    </div>
+  </div>
+  `;
+}
+
+/* ═══════════════════════════════════════════════════════
+   THEORY TAB
+═══════════════════════════════════════════════════════ */
+function renderTheory(){
+  const t = curTopic;
+  document.getElementById('content').innerHTML = `<div class="lesson-wrap">
+    ${t.subs.map((s,i)=>`
+    <div class="subcard">
+      <div class="subcard-head" onclick="toggleSub('${s.id}')">
+        <span class="sub-icon">${s.icon}</span>
+        <span class="sub-title">${s.title}</span>
+        <span class="sub-done ${done.has(s.id)?'done-yes':'done-no'}">${done.has(s.id)?'✓ done':'to do'}</span>
+        <span class="sub-chev" id="chev-${s.id}">›</span>
+      </div>
+      <div class="subcard-body" id="sbody-${s.id}">
+        <div class="sub-explain">${fmtExplain(s.explain)}</div>
+        <pre style="margin:0 16px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:var(--mono);font-size:12px;color:#93c5fd;line-height:1.8;overflow-x:auto">${esc(s.example)}</pre>
+        <div style="padding:6px 0 0"></div>
+        <button class="try-it" onclick="tryIt(${i})">▶ Try it in playground</button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+  toggleSub(t.subs[0].id);
+}
+
+function toggleSub(id){
+  const body = document.getElementById('sbody-'+id);
+  const head = body?.previousElementSibling;
+  const chev = document.getElementById('chev-'+id);
+  if(!body) return;
+  const open = body.classList.toggle('open');
+  head?.classList.toggle('open', open);
+  if(chev){ chev.textContent = open?'⌄':'›'; chev.classList.toggle('open',open); }
+}
+
+function tryIt(idx){
+  curSubIdx = idx;
+  switchTab('practice');
+}
+
+/* ═══════════════════════════════════════════════════════
+   PRACTICE TAB
+═══════════════════════════════════════════════════════ */
+function renderPractice(idx){
+  if(idx!==undefined) curSubIdx = idx;
+  const s = curTopic.subs[curSubIdx];
+  resetDB();
+  document.getElementById('content').innerHTML = `
+  <div class="pg-wrap">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <span style="font-size:13px;font-weight:600;color:var(--text2)">${s.icon} ${s.title}</span>
+      <div style="display:flex;gap:5px;margin-left:auto">
+        ${curTopic.subs.map((sp,i)=>`<button class="btn ${i===curSubIdx?'btn-run':'btn-ghost'}" style="padding:5px 10px" onclick="renderPractice(${i})">${i+1}</button>`).join('')}
+      </div>
+    </div>
+    <div class="chal-bar">
+      <span class="chal-icon">🎯</span>
+      <span>${s.challenge}</span>
+    </div>
+    <div class="pg-grid">
+      <div class="pane">
+        <div class="pane-head">
+          <span class="pane-title">Editor</span>
+          <div class="pane-acts">
+            <button class="btn btn-ghost" onclick="loadStarter()">Reset</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('sql-ed').value=''">Clear</button>
+            <button class="btn btn-run" onclick="runSQL()">▶ Run</button>
+          </div>
+        </div>
+        <textarea id="sql-ed" spellcheck="false" onkeydown="tabKey(event)">${s.starter||s.example}</textarea>
+      </div>
+      <div class="pane">
+        <div class="pane-head">
+          <span class="pane-title">Results</span>
+          <div class="pane-acts">
+            <button class="btn btn-ghost" onclick="resetDB();document.getElementById('pg-result').innerHTML='<div class=res-msg msg-ok>DB reset.</div>'">Reset DB</button>
+            <button class="btn btn-green" onclick="markDone('${s.id}')">✓ Mark done</button>
+          </div>
+        </div>
+        <div id="pg-result"><div class="res-msg msg-info">Hit ▶ Run to execute.</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function loadStarter(){
+  document.getElementById('sql-ed').value = curTopic.subs[curSubIdx].starter || curTopic.subs[curSubIdx].example;
+}
+
+function tabKey(e){
+  if(e.key!=='Tab') return;
+  e.preventDefault();
+  const t = e.target, s = t.selectionStart;
+  t.value = t.value.slice(0,s)+'  '+t.value.slice(t.selectionEnd);
+  t.selectionStart = t.selectionEnd = s+2;
+}
+
+function runSQL(){
+  const sql = document.getElementById('sql-ed')?.value?.trim();
+  const pane = document.getElementById('pg-result');
+  if(!sql||!db) return;
+  try {
+    const stmts = sql.split(';').map(s=>s.trim()).filter(Boolean);
+    let last = null;
+    for(const st of stmts){ const r=db.exec(st); if(r.length) last=r[0]; }
+    if(!last){ pane.innerHTML=`<div class="res-msg msg-ok">✓ Executed — no rows returned.</div>`; return; }
+    const {columns,values} = last;
+    let h=`<div style="overflow:auto;flex:1"><table class="res-table"><tr>${columns.map(c=>`<th>${esc(String(c))}</th>`).join('')}</tr>`;
+    values.forEach(r=>{ h+=`<tr>${r.map(v=>`<td>${v===null?'<span style="color:var(--text3)">NULL</span>':esc(String(v))}</td>`).join('')}</tr>`; });
+    h+=`</table></div><div class="res-footer">${values.length} row${values.length!==1?'s':''} · ${columns.length} col${columns.length!==1?'s':''}</div>`;
+    pane.innerHTML = h;
+  } catch(e){ pane.innerHTML=`<div class="res-msg msg-err">⚠ ${esc(e.message)}</div>`; }
+}
+
+function markDone(id){
+  done.add(id);
+  localStorage.setItem('de_done',JSON.stringify([...done]));
+  updateProgress();
+  renderModuleNav();
+  const btn = document.querySelector('.btn-green');
+  if(btn){btn.textContent='✓ Completed!';btn.disabled=true;btn.style.opacity='.5';}
+}
+
+/* ═══════════════════════════════════════════════════════
+   CHALLENGES TAB
+═══════════════════════════════════════════════════════ */
+function renderChallenges(){
+  resetDB();
+  document.getElementById('content').innerHTML = `
+  <div class="pg-wrap">
+    <div class="pg-grid" style="grid-template-columns:1fr 1fr">
+      <div style="display:flex;flex-direction:column;gap:10px;overflow-y:auto">
+        ${curTopic.subs.map((s,i)=>`
+        <div class="subcard">
+          <div class="subcard-head" onclick="loadChal('${s.id}')">
+            <span class="sub-icon">${i+1}</span>
+            <span class="sub-title">${s.challenge}</span>
+            <span class="sub-done ${done.has(s.id)?'done-yes':'done-no'}">${done.has(s.id)?'✓':''}</span>
+            <span class="sub-chev" id="cchev-${s.id}">›</span>
+          </div>
+          <div class="subcard-body" id="cbody-${s.id}">
+            <div style="padding:10px 14px">
+              <textarea id="ced-${s.id}" style="width:100%;min-height:72px;background:var(--bg);color:#93c5fd;font-family:var(--mono);font-size:12px;border:1px solid var(--border);border-radius:8px;padding:10px;resize:vertical;outline:none" spellcheck="false" onkeydown="tabKey(event)" placeholder="Write your SQL here…">${s.starter||''}</textarea>
+              <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+                <button class="btn btn-run" onclick="runChal('${s.id}')">▶ Run</button>
+                <button class="btn btn-green" onclick="markDone('${s.id}')">✓ Mark done</button>
+              </div>
+            </div>
+          </div>
+        </div>`).join('')}
+      </div>
+      <div class="pane">
+        <div class="pane-head"><span class="pane-title">Output</span></div>
+        <div id="chal-out"><div class="res-msg msg-info">Click a challenge, write your query, hit Run.</div></div>
+      </div>
+    </div>
+  </div>`;
+  if(curTopic.subs.length>0) loadChal(curTopic.subs[0].id);
+}
+
+function loadChal(id){
+  curTopic.subs.forEach(s=>{
+    document.getElementById('cbody-'+s.id)?.classList.remove('open');
+    const ch = document.getElementById('cchev-'+s.id);
+    if(ch) ch.textContent='›';
+  });
+  document.getElementById('cbody-'+id)?.classList.add('open');
+  const ch = document.getElementById('cchev-'+id);
+  if(ch) ch.textContent='⌄';
+}
+
+function runChal(id){
+  const sql = document.getElementById('ced-'+id)?.value?.trim();
+  if(!sql||!db) return;
+  const out = document.getElementById('chal-out');
+  try {
+    const stmts = sql.split(';').map(s=>s.trim()).filter(Boolean);
+    let last = null;
+    for(const st of stmts){ const r=db.exec(st); if(r.length) last=r[0]; }
+    if(!last){ out.innerHTML=`<div class="res-msg msg-ok">✓ Executed — no rows.</div>`; return; }
+    const {columns,values} = last;
+    let h=`<div style="overflow:auto"><table class="res-table"><tr>${columns.map(c=>`<th>${esc(String(c))}</th>`).join('')}</tr>`;
+    values.forEach(r=>{ h+=`<tr>${r.map(v=>`<td>${v===null?'NULL':esc(String(v))}</td>`).join('')}</tr>`; });
+    h+=`</table></div><div class="res-footer">${values.length} rows</div>`;
+    out.innerHTML = h;
+  } catch(e){ out.innerHTML=`<div class="res-msg msg-err">⚠ ${esc(e.message)}</div>`; }
+}
+
+/* ═══════════════════════════════════════════════════════
+   FREE PLAYGROUND
+═══════════════════════════════════════════════════════ */
+function renderPlayground(){
+  document.getElementById('content').innerHTML = `
+  <div class="pg-wrap">
+    <div class="pg-grid" style="height:calc(100vh - 150px)">
+      <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
+        <div class="pane" style="flex:1;min-height:0">
+          <div class="pane-head">
+            <span class="pane-title">SQL Editor</span>
+            <div class="pane-acts">
+              <button class="btn btn-ghost" onclick="document.getElementById('pg-ed').value=''">Clear</button>
+              <button class="btn btn-red" onclick="pgReset()">Reset DB</button>
+              <button class="btn btn-run" onclick="pgRun()">▶ Run</button>
+            </div>
+          </div>
+          <textarea id="pg-ed" spellcheck="false" onkeydown="tabKey(event)" style="flex:1;width:100%;background:var(--bg);color:#93c5fd;font-family:var(--mono);font-size:13px;border:none;outline:none;padding:14px;resize:none;line-height:1.8;min-height:180px" placeholder="-- Free playground — create any tables, run any SQL&#10;&#10;CREATE TABLE demo (id INTEGER PRIMARY KEY, name TEXT);&#10;INSERT INTO demo VALUES (1,'Hello'),(2,'World');&#10;SELECT * FROM demo;"></textarea>
+        </div>
+        <div class="pane" style="max-height:220px">
+          <div class="pane-head"><span class="pane-title">Schema Explorer</span><button class="btn btn-ghost" onclick="pgSchema()">Refresh</button></div>
+          <div id="pg-schema" class="schema-list"><div class="schema-empty">No tables yet.</div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
+        <div class="pane" style="flex:1;min-height:0">
+          <div class="pane-head"><span class="pane-title">Results</span></div>
+          <div id="pg-res" style="flex:1;overflow-y:auto"><div class="res-msg msg-info">Hit ▶ Run to execute.</div></div>
+        </div>
+        <div class="pane" style="max-height:240px">
+          <div class="pane-head"><span class="pane-title">Quick Snippets</span></div>
+          <div class="snip-list">
+            ${SNIPPETS.map(s=>`<div class="snip" onclick="pgInsert(${JSON.stringify(s.c)})">
+              <div class="snip-title">${s.t}</div>
+              <div class="snip-code">${s.c.split('\n')[0]}</div>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function pgRun(){
+  const sql = document.getElementById('pg-ed')?.value?.trim();
+  const res = document.getElementById('pg-res');
+  if(!sql||!db) return;
+  try {
+    const stmts = sql.split(';').map(s=>s.trim()).filter(Boolean);
+    let last = null;
+    for(const st of stmts){ const r=db.exec(st); if(r.length) last=r[0]; }
+    pgSchema();
+    if(!last){ res.innerHTML=`<div class="res-msg msg-ok">✓ Executed successfully.</div>`; return; }
+    const {columns,values} = last;
+    let h=`<div style="overflow:auto"><table class="res-table"><tr>${columns.map(c=>`<th>${esc(String(c))}</th>`).join('')}</tr>`;
+    values.forEach(r=>{ h+=`<tr>${r.map(v=>`<td>${v===null?'NULL':esc(String(v))}</td>`).join('')}</tr>`; });
+    h+=`</table></div><div class="res-footer">${values.length} rows · ${columns.length} cols</div>`;
+    res.innerHTML = h;
+  } catch(e){ res.innerHTML=`<div class="res-msg msg-err">⚠ ${esc(e.message)}</div>`; }
+}
+
+function pgReset(){ resetDB(); document.getElementById('pg-res').innerHTML='<div class="res-msg msg-ok">✓ DB reset.</div>'; document.getElementById('pg-schema').innerHTML='<div class="schema-empty">No tables yet.</div>'; }
+
+function pgSchema(){
+  if(!db) return;
+  try {
+    const r = db.exec(`SELECT name FROM sqlite_master WHERE type='table' ORDER BY name`);
+    if(!r.length||!r[0].values.length){ document.getElementById('pg-schema').innerHTML='<div class="schema-empty">No tables yet.</div>'; return; }
+    let h='';
+    for(const [tbl] of r[0].values){
+      try {
+        const cols = db.exec(`PRAGMA table_info(${tbl})`);
+        h+=`<div class="schema-tbl"><div class="schema-tname">⬡ ${esc(tbl)}</div>${cols[0].values.map(c=>`<div class="schema-col">${esc(c[1])} <span class="ct">${esc(c[2]||'')}</span>${c[5]?' 🔑':''}</div>`).join('')}</div>`;
+      } catch(e){}
+    }
+    document.getElementById('pg-schema').innerHTML = h;
+  } catch(e){}
+}
+
+function pgInsert(code){
+  const ta = document.getElementById('pg-ed');
+  if(!ta) return;
+  ta.value = (ta.value?ta.value+'\n\n':'')+code;
+  ta.focus(); ta.scrollTop=ta.scrollHeight;
+}
+
+/* ═══════════════════════════════════════════════════════
+   PRICING MODAL
+═══════════════════════════════════════════════════════ */
+function showPricing(){
+  document.getElementById('tabbar').style.display='none';
+  setTopbar('Upgrade','Get Pro Access','Unlock all modules and accelerate your data engineering career.');
+  document.getElementById('content').innerHTML = `
+  <div style="padding:32px 36px;max-width:720px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px" class="pricing-grid">
+      <!-- Free -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px">
+        <div style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Free</div>
+        <div style="font-size:28px;font-weight:700;color:var(--text);margin-bottom:4px">₹0</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:20px">Forever free</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text2)">
+          ${['SQL Fundamentals (full access)','8 topics, 20+ exercises','Live in-browser SQL playground','Progress tracking'].map(f=>`<div>✓ ${f}</div>`).join('')}
+          ${['PySpark module','Airflow module','dbt module','Kafka module','Python for DE','Real-world projects'].map(f=>`<div style="color:var(--text3)">✗ ${f}</div>`).join('')}
+        </div>
+        <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:20px;padding:10px" onclick="openTopic('sql','intro')">Start Free →</button>
+      </div>
+      <!-- Pro -->
+      <div style="background:var(--surface);border:2px solid var(--cyan);border-radius:var(--r-lg);padding:24px;position:relative">
+        <div style="position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--cyan);color:#000;font-size:10px;font-weight:700;padding:3px 12px;border-radius:20px;white-space:nowrap">MOST POPULAR</div>
+        <div style="font-size:12px;font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Pro</div>
+        <div style="font-size:28px;font-weight:700;color:var(--text);margin-bottom:4px">₹999<span style="font-size:14px;color:var(--text3)">/mo</span></div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:20px">or ₹7,999/year (save 33%)</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text2)">
+          ${['Everything in Free','PySpark — distributed ETL','Apache Airflow — orchestration','dbt — SQL transformations','Apache Kafka — streaming','Python for Data Engineering','Real-world capstone projects','Certificate of completion'].map(f=>`<div><span style="color:var(--cyan)">✓</span> ${f}</div>`).join('')}
+        </div>
+        <button class="btn btn-cta" style="width:100%;justify-content:center;margin-top:20px;padding:11px;font-size:14px">🚀 Start Pro — ₹999/mo</button>
+      </div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;text-align:center">
+      <div style="font-size:13px;color:var(--text2)">Questions? Email <span style="color:var(--cyan)">hello@dataengineer.dev</span> · 7-day money back guarantee · Cancel anytime</div>
+    </div>
+  </div>
+  <style>.pricing-grid{} @media(max-width:600px){.pricing-grid{grid-template-columns:1fr!important}}</style>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════════ */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtExplain(s){ return s.replace(/\n/g,'<br>'); }
+function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlay').classList.toggle('open'); }
+function closeSidebar(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+</script>
+</body>
+</html>
